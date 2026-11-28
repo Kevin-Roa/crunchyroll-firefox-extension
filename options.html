@@ -1,0 +1,71 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Crunchyroll Comments settings</title>
+<style>
+  body { font: 14px/1.5 system-ui, sans-serif; max-width: 640px; margin: 24px auto; padding: 0 16px; }
+  h1 { font-size: 20px; } h2 { font-size: 16px; margin-top: 28px; }
+  label { display: block; margin: 10px 0 4px; font-weight: 600; }
+  input[type=text] { width: 100%; padding: 6px; box-sizing: border-box; }
+  input[type=number] { width: 80px; padding: 6px; }
+  code { background: #8882; padding: 2px 5px; border-radius: 3px; user-select: all; word-break: break-all; }
+  button { padding: 6px 12px; margin-right: 6px; }
+  .note { opacity: .75; font-size: 13px; } #msg { margin-top: 12px; min-height: 1.4em; }
+  ol li { margin: 4px 0; }
+</style>
+</head>
+<body>
+<h1>Crunchyroll Comments</h1>
+
+<h2>MyAnimeList</h2>
+<ol>
+  <li>Open <a href="https://myanimelist.net/apiconfig" target="_blank" rel="noopener">myanimelist.net/apiconfig</a> and click <b>Create ID</b>.</li>
+  <li>App Type: <b>other</b>. Redirect URL (paste exactly): <br><code id="redirect"></code></li>
+  <li>Copy the generated <b>Client ID</b> below and click <b>Connect</b>.</li>
+</ol>
+
+<label for="clientId">Client ID</label>
+<input type="text" id="clientId" autocomplete="off" spellcheck="false">
+<p>
+  <button id="connect">Connect MyAnimeList</button>
+  <button id="disconnect">Disconnect</button>
+  <span id="state" class="note"></span>
+</p>
+
+<h2>Appearance</h2>
+<label for="themeColor">Site theme color</label>
+<p>
+  <input type="color" id="themeColor" value="#ff640a" style="width:56px;height:34px;padding:2px;vertical-align:middle">
+  <button id="themeReset" type="button">Use Crunchyroll orange</button>
+  <span id="themeState" class="note"></span>
+</p>
+<p class="note">Replaces Crunchyroll's orange accent (logo, buttons, links, progress bars, highlights) and the extension's own panel. Images such as posters or the favicon can't be recolored.</p>
+
+<h2>Behaviour</h2>
+<label><input type="checkbox" id="autoUpdate"> Update MyAnimeList automatically when an episode finishes</label>
+<label for="threshold">Count an episode as finished at this % of playback</label>
+<input type="number" id="threshold" min="50" max="100"> %
+<p class="note">Anime episodes end with ~2 minutes of credits/preview, so ~85% is a good default.</p>
+
+<label for="commentSort">Default comment sort</label>
+<select id="commentSort">
+  <option>top</option><option>best</option><option>new</option><option>controversial</option><option>old</option><option>qa</option>
+</select>
+
+<label><input type="checkbox" id="useReddit"> Try reddit.com first (live threads), fall back to the archive</label>
+<p class="note">Off by default: Reddit blocks its JSON endpoints on many networks. The archive (Arctic Shift) is used instead; it can lag behind for brand-new episode threads.</p>
+
+<label for="hotkey">Hotkey to show/hide the discussion sidebar</label>
+<input type="text" id="hotkey" maxlength="1" size="2" placeholder="d" autocomplete="off">
+<p class="note">A single key, pressed on the watch page (not while typing in a text field). Leave empty to disable. Avoid keys Crunchyroll's player already uses (space, f, m, c, k, arrows).</p>
+
+<label><input type="checkbox" id="startCollapsed"> Start the comment panel collapsed (avoid spoilers until you click)</label>
+
+<p><button id="save">Save</button></p>
+<div id="msg"></div>
+
+<script src="mal.js"></script>
+<script src="options.js"></script>
+</body>
+</html>

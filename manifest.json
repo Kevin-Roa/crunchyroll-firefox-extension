@@ -1,0 +1,76 @@
+{
+  "manifest_version": 2,
+  "name": "Crunchyroll Comments (r/anime + MAL)",
+  "version": "1.0.0",
+  "description": "Shows the r/anime episode discussion below the Crunchyroll player and updates MyAnimeList when you finish an episode.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "crunchyroll-reddit-mal@example.local",
+      "strict_min_version": "109.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
+  },
+  "icons": {
+    "48": "icon.svg",
+    "96": "icon.svg"
+  },
+  "permissions": [
+    "storage",
+    "tabs",
+    "identity",
+    "webRequest",
+    "webRequestBlocking",
+    "*://www.reddit.com/*",
+    "*://old.reddit.com/*",
+    "*://api.myanimelist.net/*",
+    "*://myanimelist.net/*",
+    "*://arctic-shift.photon-reddit.com/*",
+    "unlimitedStorage"
+  ],
+  "background": {
+    "scripts": [
+      "mal.js",
+      "background.js"
+    ],
+    "persistent": false
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.crunchyroll.com/*"
+      ],
+      "js": [
+        "style.js",
+        "discussion.js",
+        "player.js",
+        "content.js"
+      ],
+      "all_frames": true,
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "*://www.reddit.com/robots.txt"
+      ],
+      "js": [
+        "redditproxy.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "browser_action": {
+    "default_title": "Crunchyroll Comments settings",
+    "default_icon": "icon.svg"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "web_accessible_resources": [
+    "pagehook.js"
+  ]
+}
