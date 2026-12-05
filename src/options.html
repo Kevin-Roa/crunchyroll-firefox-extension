@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CR Discussions settings</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body class="page">
+<header class="o-top">
+  <div class="in">
+    <img src="icons/icon-32.png" alt="">
+    <h1>Anime Discussions &amp; Tracker Sync<small>Settings for Crunchyroll. Changes save automatically.</small></h1>
+    <p class="flash" id="flash" role="status" aria-live="polite"></p>
+  </div>
+  <nav class="o-nav" aria-label="Sections">
+    <a href="#tracking">Tracking</a>
+    <a href="#player">Player</a>
+    <a href="#discussion">Discussion</a>
+    <a href="#appearance">Appearance</a>
+    <a href="#backup">Backup</a>
+  </nav>
+</header>
+
+<main class="o-main">
+  <!-- TRACKING -->
+  <section class="o-sect" id="tracking" aria-labelledby="h-tracking">
+    <h2 id="h-tracking">Tracking</h2>
+    <p class="lead">Update MyAnimeList and AniList when you finish an episode. Your progress is never lowered.</p>
+
+    <div class="box">
+      <div class="row">
+        <div class="txt">
+          <label class="lbl" for="autoUpdate">Update automatically</label>
+          <span class="desc">Mark the episode watched on every connected tracker when it finishes</span>
+        </div>
+        <input type="checkbox" class="switch" role="switch" id="autoUpdate" data-setting="autoUpdate">
+      </div>
+      <div class="row">
+        <div class="txt"><label class="lbl" for="splitTrackerCards">Separate tracker cards</label><span class="desc">Show MyAnimeList and AniList separately</span></div>
+        <input type="checkbox" class="switch" role="switch" id="splitTrackerCards" data-setting="splitTrackerCards">
+      </div>
+      <div class="row stack">
+        <div class="head">
+          <label class="lbl" for="threshold">Count an episode as finished at</label>
+          <span class="val" id="thresholdVal">85%</span>
+        </div>
+        <input type="range" id="threshold" min="50" max="100" step="1" aria-describedby="thresholdHint">
+        <p class="note" id="thresholdHint">Of playback, or as soon as "Skip Credits" appears. Anime episodes end with about 2 minutes of credits and preview, so 85% is a good default.</p>
+      </div>
+    </div>
+
+    <div class="box" data-tracker="mal">
+      <div class="box-h">
+        <span class="badge mal" aria-hidden="true">MAL</span>
+        <h3>MyAnimeList</h3>
+        <span class="status" data-role="status"><span>Checking…</span></span>
+      </div>
+      <ol class="steps">
+        <li>Open <a href="https://myanimelist.net/apiconfig" target="_blank" rel="noopener">myanimelist.net/apiconfig</a> and click <b>Create ID</b>.</li>
+        <li>App Type: <b>other</b>. Redirect URL (paste exactly):
+          <div class="copy-row"><code data-role="redirect"></code><button class="btn quiet sm" type="button" data-role="copy">Copy</button></div>
+        </li>
+        <li>Paste the generated <b>Client ID</b> below and click <b>Connect</b>.</li>
+      </ol>
+      <div class="field">
+        <label for="clientId">Client ID</label>
+        <input type="text" class="secret" id="clientId" autocomplete="off" spellcheck="false" placeholder="32-character MAL client ID">
+      </div>
+      <div class="acts">
+        <button class="btn primary" type="button" data-role="connect">Connect MyAnimeList</button>
+        <button class="btn quiet" type="button" data-role="disconnect" hidden>Disconnect</button>
+        <span class="flash" data-role="msg" role="status" aria-live="polite"></span>
+      </div>
+    </div>
+
+    <div class="box" data-tracker="anilist">
+      <div class="box-h">
+        <span class="badge anilist" aria-hidden="true">AL</span>
+        <h3>AniList</h3>
+        <span class="status" data-role="status"><span>Checking…</span></span>
+      </div>
+      <ol class="steps">
+        <li>Open <a href="https://anilist.co/settings/developer" target="_blank" rel="noopener">anilist.co/settings/developer</a> and click <b>Create New Client</b>.</li>
+        <li>Name: anything. Redirect URL (paste exactly):
+          <div class="copy-row"><code data-role="redirect"></code><button class="btn quiet sm" type="button" data-role="copy">Copy</button></div>
+        </li>
+        <li>Save, then paste the numeric <b>Client ID</b> below and click <b>Connect</b>.</li>
+      </ol>
+      <div class="field">
+        <label for="anilistClientId">Client ID</label>
+        <input type="text" class="secret" id="anilistClientId" autocomplete="off" spellcheck="false" inputmode="numeric" placeholder="e.g. 12345">
+      </div>
+      <div class="acts">
+        <button class="btn primary" type="button" data-role="connect">Connect AniList</button>
+        <button class="btn quiet" type="button" data-role="disconnect" hidden>Disconnect</button>
+        <span class="flash" data-role="msg" role="status" aria-live="polite"></span>
+      </div>
+    </div>
+    <p class="note">The redirect URL is different in every browser. If you also use this extension in another browser, create a separate app there.</p>
+  </section>
+
+  <!-- PLAYER -->
+  <section class="o-sect" id="player" aria-labelledby="h-player">
+    <h2 id="h-player">Player</h2>
+    <p class="lead">Applies to every episode you watch on Crunchyroll.</p>
+    <div class="box">
+      <div class="row stack">
+        <span class="lbl" id="qualityLbl">Video quality</span>
+        <div class="seg grid4" role="radiogroup" aria-labelledby="qualityLbl" id="quality"></div>
+        <p class="note">"Best" picks the highest quality each video offers. If a fixed quality isn't offered, the closest lower one is used.</p>
+      </div>
+      <div class="row stack">
+        <div class="head">
+          <span class="lbl" id="rateLbl">Playback speed</span>
+          <span class="val" id="rateVal">1×</span>
+        </div>
+        <div class="seg grid6" role="radiogroup" aria-labelledby="rateLbl" id="ratePresets"></div>
+        <input type="range" id="rateSlider" min="0.25" max="3" step="0.05" aria-labelledby="rateLbl">
+        <div class="range-scale" aria-hidden="true"><span>0.25×</span><span>1×</span><span>2×</span><span>3×</span></div>
+        <p class="note">Shortcuts on the watch page: <kbd>Shift</kbd>+<kbd>.</kbd> faster, <kbd>Shift</kbd>+<kbd>,</kbd> slower, <kbd>Shift</kbd>+<kbd>0</kbd> back to normal speed.</p>
+      </div>
+      <div class="row">
+        <div class="txt">
+          <label class="lbl" for="dblClickFullscreen">Double-click for fullscreen</label>
+          <span class="desc">Double-click the video to enter or leave fullscreen</span>
+        </div>
+        <input type="checkbox" class="switch" role="switch" id="dblClickFullscreen" data-setting="dblClickFullscreen">
+      </div>
+      <div class="row">
+        <div class="txt">
+          <label class="lbl" for="autoSkipIntro">Auto-skip intro</label>
+          <span class="desc">Presses Crunchyroll's "Skip Intro" button for you</span>
+        </div>
+        <input type="checkbox" class="switch" role="switch" id="autoSkipIntro" data-setting="autoSkipIntro">
+      </div>
+      <div class="row">
+        <div class="txt">
+          <label class="lbl" for="autoSkipRecap">Auto-skip recap</label>
+          <span class="desc">Presses "Skip Recap" for you</span>
+        </div>
+        <input type="checkbox" class="switch" role="switch" id="autoSkipRecap" data-setting="autoSkipRecap">
+      </div>
+      <div class="row">
+        <div class="txt">
+          <label class="lbl" for="autoSkipCredits">Auto-skip credits</label>
+          <span class="desc">Presses "Skip Credits" as soon as it appears</span>
+        </div>
+        <input type="checkbox" class="switch" role="switch" id="autoSkipCredits" data-setting="autoSkipCredits">
+      </div>
+      <div class="row">
+        <div class="txt">
+          <label class="lbl" for="pauseOnHidden">Pause when you switch tabs</label>
+          <span class="desc">Also when the window is minimized. Not while in picture-in-picture (<kbd>Shift</kbd>+<kbd>P</kbd>).</span>
+        </div>
+        <input type="checkbox" class="switch" role="switch" id="pauseOnHidden" data-setting="pauseOnHidden">
+      </div>
+    </div>
+  </section>
+
+  <!-- DISCUSSION -->
+  <section class="o-sect" id="discussion" aria-labelledby="h-discussion">
+    <h2 id="h-discussion">Discussion</h2>
+    <p class="lead">The r/anime episode thread shown below the player or in the sidebar.</p>
+    <div class="box">
+      <div class="row stack">
+        <span class="lbl" id="sortLbl">Default comment sort</span>
+        <div class="seg" role="radiogroup" aria-labelledby="sortLbl" id="commentSort"></div>
+      </div>
+      <div class="row">
+        <div class="txt">
+          <label class="lbl" for="startCollapsed">Start collapsed</label>
+          <span class="desc">Keep the comments hidden until you click, to avoid spoilers</span>
+        </div>
+        <input type="checkbox" class="switch" role="switch" id="startCollapsed" data-setting="startCollapsed">
+      </div>
+      <div class="row">
+        <div class="txt">
+          <label class="lbl" for="useReddit">Try reddit.com first</label>
+          <span class="desc">Live threads from Reddit, falling back to the archive. Off by default because Reddit blocks anonymous requests on many networks; the <a href="https://arctic-shift.photon-reddit.com" target="_blank" rel="noopener">Arctic Shift</a> archive can lag behind for brand-new threads.</span>
+        </div>
+        <input type="checkbox" class="switch" role="switch" id="useReddit" data-setting="useReddit">
+      </div>
+      <div class="row">
+        <div class="txt">
+          <label class="lbl" for="hotkey">Sidebar hotkey</label>
+          <span class="desc" id="hotkeyDesc">A single key that shows or hides the discussion sidebar on the watch page (not while typing). Leave empty to disable. Avoid keys the player already uses (space, f, m, c, k, arrows).</span>
+        </div>
+        <input type="text" class="key" id="hotkey" maxlength="1" autocomplete="off" spellcheck="false" placeholder="off" aria-describedby="hotkeyDesc">
+      </div>
+    </div>
+  </section>
+
+  <!-- APPEARANCE -->
+  <section class="o-sect" id="appearance" aria-labelledby="h-appearance">
+    <h2 id="h-appearance">Appearance</h2>
+    <div class="box pad">
+      <div class="head"><span class="lbl" id="themeLbl">Site accent color</span></div>
+      <div class="swatches" role="radiogroup" aria-labelledby="themeLbl" id="swatches"></div>
+      <div class="theme-row">
+        <label class="small muted" for="themeColor">Custom</label>
+        <input type="color" id="themeColor" value="#f47521">
+        <button class="btn quiet sm" id="themeReset" type="button">Use Crunchyroll orange</button>
+        <span class="small muted" id="themeState"></span>
+      </div>
+      <p class="note">Replaces Crunchyroll's orange (logo, buttons, links, progress bars, highlights) and the extension's own panel and menu. Images such as posters or the favicon can't be recolored.</p>
+    </div>
+    <div class="box">
+      <div class="row">
+        <div class="txt">
+          <label class="lbl" for="transparentHeader">See-through header</label>
+          <span class="desc">The site's top bar blends into the page, with a light blur once you scroll</span>
+        </div>
+        <input type="checkbox" class="switch" role="switch" id="transparentHeader" data-setting="transparentHeader">
+      </div>
+      <div class="row">
+        <div class="txt">
+          <label class="lbl" for="wideWatchlist">Wide watchlist</label>
+          <span class="desc">Up to 6 columns on the watchlist and history on wide screens</span>
+        </div>
+        <input type="checkbox" class="switch" role="switch" id="wideWatchlist" data-setting="wideWatchlist">
+      </div>
+      <div class="row stack">
+        <div class="head">
+          <label class="lbl" for="sidebarWidth">Discussion sidebar width</label>
+          <span class="val" id="sidebarWidthVal">440px</span>
+        </div>
+        <input type="range" id="sidebarWidth" min="320" max="720" step="20">
+      </div>
+    </div>
+  </section>
+
+  <!-- BACKUP -->
+  <section class="o-sect" id="backup" aria-labelledby="h-backup">
+    <h2 id="h-backup">Backup</h2>
+    <p class="lead">Export your settings to a file or move them to another browser. Logins are never included.</p>
+    <div class="box pad">
+      <div class="acts flat">
+        <button class="btn" id="export" type="button">Export settings</button>
+        <button class="btn" id="import" type="button">Import settings</button>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+        <button class="btn danger" id="reset" type="button">Reset to defaults</button>
+      </div>
+      <p class="note">Reset keeps your client IDs and logins; everything else goes back to the defaults.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="o-foot">Not affiliated with Crunchyroll, Reddit, MyAnimeList or AniList.</footer>
+
+<script src="compat.js"></script>
+<script src="state-machines.js"></script>
+<script src="settings.js"></script>
+<script src="options.js"></script>
+</body>
+</html>

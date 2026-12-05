@@ -1,22 +1,110 @@
-# Crunchyroll Comments (r/anime + MAL)
+# Anime Discussions & MAL Sync for Crunchyroll
 
-Firefox extension that:
+Browser extension for **Chrome** (and other Chromium browsers) and **Firefox**:
 
-1. Shows the matching **r/anime episode discussion** (post + full nested comment threads, sortable, "load more replies") below the Crunchyroll player. A dropdown lists other episodes' threads and other posts for the series.
-2. **Updates MyAnimeList** when you finish an episode (default: 85% of playback, configurable). Sets status to *watching* / *completed* and the watched-episode count; never lowers your progress.
+1. Shows the matching **r/anime episode discussion** (post + nested comment threads, sortable, "load more replies") below the Crunchyroll player, or in a sidebar next to it (also in fullscreen). A dropdown lists the other episodes' threads and other posts for the series.
+2. **Updates MyAnimeList and/or AniList** when you finish an episode (default: 85% of playback, or when "Skip Credits" appears). Sets the status to *watching* / *completed* and the watched-episode count, and never lowers your progress. You can also rate the series from the panel.
+3. **Player extras:** force a video quality (Auto / Best / 1080p / 720p / …) from an HD button in the player or from the menu; double-click the video for fullscreen; auto-skip intro, recap and credits (separate switches); playback speed (0.25–3×, `Shift+.` / `Shift+,` / `Shift+0`); picture-in-picture (`Shift+P`, Chromium); optional pause when you switch tabs. Crunchyroll's own (adaptive-only) quality entry is hidden from its settings menu.
+4. **Toolbar menu:** clicking the extension icon opens a Crunchyroll-styled popup with *Now playing* (episode, tracker progress, "mark watched", discussion toggle), player, tracking and discussion settings.
+5. **Appearance** (popup tab): custom accent color, see-through header, up to 6 columns on the watchlist/history on wide screens, and the discussion sidebar width.
 
-## Install (temporary, for testing)
-`about:debugging#/runtime/this-firefox` → **Load Temporary Add-on…** → pick `manifest.json`.
-For a permanent install, zip the folder contents and sign it via addons.mozilla.org (unlisted), or use Firefox Developer/Nightly with `xpinstall.signatures.required = false`.
+Not affiliated with Crunchyroll, Reddit, MyAnimeList or AniList.
 
-## MyAnimeList setup
-1. Click the extension's toolbar icon (opens settings).
-2. Create an API app at https://myanimelist.net/apiconfig — App Type **other**, Redirect URL = the URL shown in the settings page (stable because the manifest has a fixed add-on ID).
-3. Paste the Client ID, click **Connect**.
+## Project layout
 
-## Notes / limits
-- Series and episode are scraped from the Crunchyroll page; both are editable in the panel if detection is off. Per-series MAL mapping and an **episode offset** (for seasons that restart numbering on CR but not MAL) are remembered.
-- Auto-update only fires on a confident MAL match (or one you confirmed); otherwise you get a toast to pick the anime.
-- Threads come from the Arctic Shift archive by default (reddit.com's JSON endpoints are blocked on many networks, even for logged-in users). Archive calls are queued and wait out its `x-ratelimit-reset` window; it can lag behind for brand-new episode threads. Enable "Try reddit.com first" in settings to use live Reddit data (via a hidden `reddit.com/robots.txt` tab, queued ≥1.1s apart) with the archive as fallback. Results are cached in storage (30 min for live Reddit data, up to 24 h for archived old threads), so reopening an episode normally makes no network call; the reload button forces a refetch. You'll see one extra hidden tab while this is in use.
-- Heavy use can still hit rate limits. Only the first ~500 comments load up front; the rest load via "Load N more replies".
-- Comments may contain spoilers for the episode you're watching; enable "start collapsed" in settings if that bothers you.
+```
+src/                 extension source (shared by both browsers, shipped unmodified)
+  manifest.json      MV3 manifest, common part; per-browser keys are added at build time
+  compat.ts          browser/chrome namespace shim + cross-browser onMessage helper
+  settings.ts        settings store + defaults (shared by every context)
+  background.ts      Reddit/archive fetching, caching, tracker logic + OAuth (Chrome: service worker, Firefox: event page)
+  mal.ts             MyAnimeList OAuth (PKCE) + API client
+  anilist.ts         AniList OAuth (implicit grant) + GraphQL client
+  content.ts         top frame: reads series/episode, places the panel, sidebar, theme, watchlist grid
+  discussion.ts      the discussion panel UI (shadow DOM)
+  player.ts          finished-episode detection, player buttons (Comments, quality), double-click fullscreen,
+                     auto-skip, playback speed, hotkeys
+  quality.ts         page JS world: reads/filters DASH & HLS manifests to force a video quality
+  pagehook.ts        page JS world: 6-column watchlist
+  style.ts           panel CSS
+  popup.html/css/js  toolbar menu
+  options.html/js    full settings page (client IDs, backup/restore)
+scripts/build.mts    builds dist/chrome and dist/firefox + store zips (compiled with TypeScript)
+scripts/make-icons.mts regenerates the PNG icons from the SVG
+```
+
+## Build
+
+Requires Node 18+.
+
+```sh
+npm ci                # install the locked development dependencies
+npm run build          # dist/chrome/, dist/firefox/, dist/cr-discussions-<version>-<browser>.zip
+npm run build:chrome   # or just one browser
+npm run lint           # Mozilla's add-on linter (web-ext) on the Firefox build
+```
+
+The build type-checks and compiles the extension and tooling with TypeScript, packages classic JavaScript alongside static assets, and writes a per-browser `manifest.json`. Chrome gets a service-worker background, Firefox gets an event-page background, its add-on ID and its data-collection declaration.
+
+Builds and tests require strict TypeScript for both extension code and tooling. The type check rejects explicit or inferred `any` in bindings, function returns, and generic containers, along with compiler suppression directives. Keep shared payload types in `src/contracts.d.ts`. Give external data a typed boundary and narrow `unknown` before using it. TypeScript inference is fine when it produces a concrete type.
+
+Run `npm run typecheck` to validate without packaging, `npm test` to test compiled code, and `npm run icons` to regenerate the PNG icons from the SVG.
+
+## Install for development
+
+- **Chrome / Edge / Brave:** `chrome://extensions` → enable *Developer mode* → **Load unpacked** → pick `dist/chrome`.
+- **Firefox (128+):** `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on…** → pick `dist/firefox/manifest.json`.
+
+Or, after `npm ci`, run `npm run start:firefox` or `npm run start:chrome` to launch a clean browser profile with the extension loaded.
+
+Re-run the build after editing `src/`, then reload the extension.
+
+## Tracker setup
+
+Open the settings: toolbar icon → **All settings**.
+
+**MyAnimeList:** create an API app at <https://myanimelist.net/apiconfig> (App Type **other**, Redirect URL = the URL shown in the settings), paste the Client ID, click **Connect**.
+
+**AniList:** create a client at <https://anilist.co/settings/developer> (Redirect URL = the URL shown in the settings), paste the Client ID, click **Connect**. AniList tokens last about a year; reconnect when asked. When a series is matched on MAL, AniList reuses that match through AniList's MAL ID.
+
+Both can be connected at once; finished episodes update each connected tracker.
+
+The redirect URL depends on the browser and the extension ID:
+- Firefox: fixed, because the add-on ID is fixed (`GECKO_ID` in `scripts/build.mts`; changing it changes the URL).
+- Chrome: an unpacked extension gets an ID from its folder path; the Chrome Web Store assigns a permanent one on first upload. Register the store version's URL once it's published.
+
+Use a separate MAL/AniList app per browser if you use both browsers.
+
+## How it works / limits
+
+- Series and episode are scraped from the Crunchyroll page; both are editable in the panel if detection is off. Per-series MAL matches and an **episode offset** (for seasons that restart numbering on Crunchyroll but not on MAL) are remembered.
+- Automatic MAL updates only happen on a confident match (or one you confirmed); otherwise you get a toast asking you to pick the anime.
+- Threads come from the [Arctic Shift](https://arctic-shift.photon-reddit.com) Reddit archive by default, because reddit.com blocks anonymous JSON requests on many networks. Archive calls are queued and wait out its rate-limit window; it can lag behind for brand-new episode threads. "Try reddit.com first" in settings fetches live data from Reddit's public JSON (anonymously, ≥1.1 s apart) and falls back to the archive.
+- Results are cached in extension storage (30 min for live Reddit data, up to 24 h for old archived threads), so reopening an episode normally makes no network call; the reload button forces a refetch.
+- Only the first ~500 comments load up front; the rest load via "Load N more replies".
+- Video quality works by filtering the stream's manifest (DASH/HLS) in the page before the player reads it. Changing quality mid-episode reloads the page and resumes at the same position. If Crunchyroll changes how its player loads streams, the setting may stop having an effect (the player keeps working normally).
+- Comments may contain spoilers; enable "start collapsed" in the settings if that bothers you. Threads for later episodes are flagged.
+
+## Publishing
+
+Bump `version` in `src/manifest.json` (and `package.json`), run `npm run build`, upload the zip.
+
+**Firefox Add-ons (AMO):** upload `dist/cr-discussions-<v>-firefox.zip`. No source-code submission is needed (the package is the unmodified source). The manifest declares `data_collection_permissions` (authentication info, browsing activity, website content) to match [PRIVACY.md](PRIVACY.md).
+
+**Chrome Web Store:** upload `dist/cr-discussions-<v>-chrome.zip`. The listing needs a privacy policy URL (host [PRIVACY.md](PRIVACY.md)), screenshots (1280×800), and these permission justifications:
+
+| Permission | Justification |
+|---|---|
+| `storage` | Saves settings, MAL matches and the MAL login. |
+| `unlimitedStorage` | Caches recently opened discussion threads (can be several MB each) so they aren't re-downloaded. |
+| `identity` | Signs in to MyAnimeList and AniList with OAuth (`launchWebAuthFlow`). |
+| Host: `arctic-shift.photon-reddit.com` | Loads r/anime discussion threads from the public Reddit archive. |
+| Host: `www.reddit.com` | Optional live discussion threads (setting "Try reddit.com first"). |
+| Host: `api.myanimelist.net`, `myanimelist.net` | MAL API and OAuth token endpoint. |
+| Host: `graphql.anilist.co` | AniList API (search, list progress, rating). |
+| Content scripts on `crunchyroll.com` | Shows the discussion panel, detects finished episodes, adds player controls (quality, speed, auto-skip, fullscreen). |
+
+Single purpose: "Enhances watching anime on Crunchyroll: episode discussions, MyAnimeList/AniList progress tracking and player controls."
+
+
+State ownership, transitions, and testing guidance are documented in [STATE_MACHINES.md](STATE_MACHINES.md).

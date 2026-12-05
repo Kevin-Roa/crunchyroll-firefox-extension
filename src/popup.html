@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=360">
+<title>CR Discussions</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body class="popup">
+<header class="p-head">
+  <img src="icons/icon-32.png" alt="">
+  <div class="name">
+    <b>CR Discussions</b>
+    <small id="subtitle">Discussions, tracking &amp; player tweaks</small>
+  </div>
+  <button class="icon-btn" id="openOptions" type="button" title="All settings" aria-label="Open all settings">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+  </button>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+  <button class="tab" role="tab" id="tab-now" aria-controls="panel-now" aria-selected="false" tabindex="-1" type="button">Now</button>
+  <button class="tab" role="tab" id="tab-player" aria-controls="panel-player" aria-selected="false" tabindex="-1" type="button">Player</button>
+  <button class="tab" role="tab" id="tab-tracking" aria-controls="panel-tracking" aria-selected="false" tabindex="-1" type="button">Tracking</button>
+  <button class="tab" role="tab" id="tab-discussion" aria-controls="panel-discussion" aria-selected="false" tabindex="-1" type="button">Discussion</button>
+  <button class="tab" role="tab" id="tab-appearance" aria-controls="panel-appearance" aria-selected="false" tabindex="-1" type="button">Appearance</button>
+</nav>
+
+<main class="p-main" id="main">
+  <!-- NOW PLAYING -->
+  <section class="panel" role="tabpanel" id="panel-now" aria-labelledby="tab-now" hidden>
+    <div id="npEmpty" class="empty">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M10 8.5v5l4.5-2.5z" fill="currentColor"/><path d="M8 21h8"/></svg>
+      <b>Nothing playing</b>
+      Open an episode on Crunchyroll to see it here, toggle its discussion and update your trackers.
+    </div>
+    <div id="npBox" hidden>
+      <div class="np">
+        <div class="eyebrow">Now playing</div>
+        <h2 id="npTitle"></h2>
+        <div class="ep" id="npEp"></div>
+      </div>
+      <div class="row">
+        <div class="txt">
+          <label class="lbl" for="sidebarOpen">Show discussion</label>
+          <span class="desc">Open the r/anime thread next to the player</span>
+        </div>
+        <input type="checkbox" class="switch" role="switch" id="sidebarOpen">
+      </div>
+      <div id="npTrackers" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- PLAYER -->
+  <section class="panel" role="tabpanel" id="panel-player" aria-labelledby="tab-player" hidden>
+    <div class="sect">
+      <div class="row stack">
+        <div class="head">
+          <span class="lbl" id="qualityLbl">Video quality</span>
+          <span class="small muted" id="qualityNow"></span>
+        </div>
+        <div class="seg grid4" role="radiogroup" aria-labelledby="qualityLbl" id="quality"></div>
+        <p class="hint" id="qualityHint"></p>
+      </div>
+      <div class="row stack">
+        <div class="head">
+          <span class="lbl" id="rateLbl">Playback speed</span>
+          <span class="val" id="rateVal">1×</span>
+        </div>
+        <div class="seg grid6" role="radiogroup" aria-labelledby="rateLbl" id="ratePresets"></div>
+        <input type="range" id="rateSlider" min="0.25" max="3" step="0.05" aria-labelledby="rateLbl">
+        <div class="range-scale" aria-hidden="true"><span>0.25×</span><span>1×</span><span>2×</span><span>3×</span></div>
+        <p class="hint">Shortcuts on the watch page: <kbd>Shift</kbd>+<kbd>.</kbd> faster, <kbd>Shift</kbd>+<kbd>,</kbd> slower, <kbd>Shift</kbd>+<kbd>0</kbd> reset, <kbd>Shift</kbd>+<kbd>P</kbd> picture-in-picture.</p>
+      </div>
+      <div class="row">
+        <div class="txt">
+          <label class="lbl" for="dblClickFullscreen">Double-click for fullscreen</label>
+          <span class="desc">Double-click the video to enter or leave fullscreen</span>
+        </div>
+        <input type="checkbox" class="switch" role="switch" id="dblClickFullscreen" data-setting="dblClickFullscreen">
+      </div>
+      <div class="row">
+        <div class="txt">
+          <label class="lbl" for="autoSkipIntro">Auto-skip intro</label>
+          <span class="desc">Presses "Skip Intro" for you</span>
+        </div>
+        <input type="checkbox" class="switch" role="switch" id="autoSkipIntro" data-setting="autoSkipIntro">
+      </div>
+      <div class="row">
+        <div class="txt">
+          <label class="lbl" for="autoSkipRecap">Auto-skip recap</label>
+          <span class="desc">Presses "Skip Recap" for you</span>
+        </div>
+        <input type="checkbox" class="switch" role="switch" id="autoSkipRecap" data-setting="autoSkipRecap">
+      </div>
+      <div class="row">
+        <div class="txt">
+          <label class="lbl" for="autoSkipCredits">Auto-skip credits</label>
+          <span class="desc">Presses "Skip Credits" when it appears</span>
+        </div>
+        <input type="checkbox" class="switch" role="switch" id="autoSkipCredits" data-setting="autoSkipCredits">
+      </div>
+      <div class="row">
+        <div class="txt">
+          <label class="lbl" for="pauseOnHidden">Pause when you switch tabs</label>
+          <span class="desc">Also when the window is minimized. Not while in picture-in-picture.</span>
+        </div>
+        <input type="checkbox" class="switch" role="switch" id="pauseOnHidden" data-setting="pauseOnHidden">
+      </div>
+    </div>
+  </section>
+
+  <!-- TRACKING -->
+  <section class="panel" role="tabpanel" id="panel-tracking" aria-labelledby="tab-tracking" hidden>
+    <div class="sect">
+      <h3 class="sect-h">Accounts</h3>
+      <div class="acct" data-tracker="mal">
+        <span class="badge mal" aria-hidden="true">MAL</span>
+        <div class="a-txt">
+          <b>MyAnimeList</b>
+          <span class="status" data-role="status"><span>Checking…</span></span>
+        </div>
+        <button class="btn sm" type="button" data-role="btn" disabled>Connect</button>
+      </div>
+      <div class="acct" data-tracker="anilist">
+        <span class="badge anilist" aria-hidden="true">AL</span>
+        <div class="a-txt">
+          <b>AniList</b>
+          <span class="status" data-role="status"><span>Checking…</span></span>
+        </div>
+        <button class="btn sm" type="button" data-role="btn" disabled>Connect</button>
+      </div>
+      <p class="flash" id="trackFlash" role="status" aria-live="polite"></p>
+    </div>
+    <div class="sect">
+      <h3 class="sect-h">Progress updates</h3>
+      <div class="row">
+        <div class="txt">
+          <label class="lbl" for="autoUpdate">Update automatically</label>
+          <span class="desc">Mark the episode watched on connected trackers when it finishes</span>
+        </div>
+        <input type="checkbox" class="switch" role="switch" id="autoUpdate" data-setting="autoUpdate">
+      </div>
+      <div class="row stack">
+        <div class="head">
+          <label class="lbl" for="threshold">Count as finished at</label>
+          <span class="val" id="thresholdVal">85%</span>
+        </div>
+        <input type="range" id="threshold" min="50" max="100" step="1" aria-describedby="thresholdHint">
+        <p class="hint" id="thresholdHint">Of playback, or as soon as "Skip Credits" appears. Episodes end with about 2 minutes of credits, so 85% works well.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- DISCUSSION -->
+  <section class="panel" role="tabpanel" id="panel-discussion" aria-labelledby="tab-discussion" hidden>
+    <div class="sect">
+      <div class="row stack">
+        <span class="lbl" id="sortLbl">Sort comments by</span>
+        <div class="seg" role="radiogroup" aria-labelledby="sortLbl" id="commentSort"></div>
+      </div>
+      <div class="row">
+        <div class="txt">
+          <label class="lbl" for="startCollapsed">Start collapsed</label>
+          <span class="desc">Hide comments until you click, to avoid spoilers</span>
+        </div>
+        <input type="checkbox" class="switch" role="switch" id="startCollapsed" data-setting="startCollapsed">
+      </div>
+      <div class="row">
+        <div class="txt">
+          <label class="lbl" for="useReddit">Try reddit.com first</label>
+          <span class="desc">Live threads from Reddit, falling back to the archive. Reddit blocks some networks.</span>
+        </div>
+        <input type="checkbox" class="switch" role="switch" id="useReddit" data-setting="useReddit">
+      </div>
+      <div class="row">
+        <div class="txt">
+          <label class="lbl" for="hotkey">Sidebar hotkey</label>
+          <span class="desc" id="hotkeyDesc">One key that shows or hides the discussion sidebar. Empty = off.</span>
+        </div>
+        <input type="text" class="key" id="hotkey" maxlength="1" autocomplete="off" spellcheck="false" placeholder="off" aria-describedby="hotkeyDesc">
+      </div>
+    </div>
+  </section>
+
+  <!-- APPEARANCE -->
+  <section class="panel" role="tabpanel" id="panel-appearance" aria-labelledby="tab-appearance" hidden>
+    <div class="sect">
+      <div class="row stack">
+        <div class="head">
+          <span class="lbl" id="accentLbl">Accent color</span>
+          <button class="link-btn small" id="themeReset" type="button" hidden>Reset</button>
+        </div>
+        <div class="swatches" role="radiogroup" aria-labelledby="accentLbl" id="swatches"></div>
+        <p class="hint" id="themeLbl">Replaces Crunchyroll's orange on the site and in this menu.</p>
+      </div>
+      <div class="row">
+        <div class="txt">
+          <label class="lbl" for="transparentHeader">See-through header</label>
+          <span class="desc">The site's top bar blends into the page, with a light blur once you scroll</span>
+        </div>
+        <input type="checkbox" class="switch" role="switch" id="transparentHeader" data-setting="transparentHeader">
+      </div>
+      <div class="row">
+        <div class="txt">
+          <label class="lbl" for="wideWatchlist">Wide watchlist</label>
+          <span class="desc">Up to 6 columns on the watchlist and history on wide screens</span>
+        </div>
+        <input type="checkbox" class="switch" role="switch" id="wideWatchlist" data-setting="wideWatchlist">
+      </div>
+      <div class="row stack">
+        <div class="head">
+          <label class="lbl" for="sidebarWidth">Discussion sidebar width</label>
+          <span class="val" id="sidebarWidthVal">440px</span>
+        </div>
+        <input type="range" id="sidebarWidth" min="320" max="720" step="20">
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="compat.js"></script>
+<script src="state-machines.js"></script>
+<script src="settings.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

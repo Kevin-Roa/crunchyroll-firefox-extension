@@ -1,0 +1,100 @@
+﻿/// <reference path="../.build/src/state-machines.d.ts" />
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import vm from 'node:vm';
+const context = vm.createContext({}) as vm.Context & { CRR_STATE_MACHINES: typeof CRR_STATE_MACHINES };
+vm.runInNewContext(await readFile(new URL('../src/state-machines.js', import.meta.url), 'utf8'), context);
+const { episodeInitial, episodeTransition: step, requestInitial, requestTransition } = context.CRR_STATE_MACHINES;
+const finish = { type: 'finish' as const, duration: 1200, now: 10000, stable: true, percent: 85 };
+let state = episodeInitial();
+for (const override of [{ duration: 120 }, { stable: false }, { percent: 49 }]) assert.equal(step(state, { ...finish, ...override }).phase, 'armed');
+state = step(state, { type: 'suppress', now: 9000, durationMs: 2000 });
+assert.equal(step(state, finish).phase, 'armed');
+state = step(state, { ...finish, now: 11000 });
+assert.equal(state.phase, 'fired');
+assert.equal(step(state, finish), state, 'duplicate finish is ignored');
+assert.equal(step(state, { type: 'seeked', percent: 75, threshold: 85 }).phase, 'fired');
+state = step(state, { type: 'seeked', percent: 74, threshold: 85 });
+assert.equal(state.phase, 'armed');
+state = step(state, { type: 'restore', now: 12000, suppressMs: 8000, fired: true });
+assert.equal(state.phase, 'fired');
+assert.equal(state.suppressUntil, 20000);
+assert.equal(step(state, { type: 'source-reset' }).phase, 'armed');
+let request = requestInitial();
+request = requestTransition(request, { type: 'cache-hit' });
+assert.equal(requestTransition(request, { type: 'failure' }).phase, 'ready');
+request = requestTransition(requestInitial(), { type: 'cache-miss' });
+assert.equal(requestTransition(request, { type: 'failure' }).phase, 'failed');
+assert.equal(requestTransition(request, { type: 'success' }).phase, 'ready');
+const { pageTransition, resetTransition, menuTransition, pickerTransition } = context.CRR_STATE_MACHINES;
+const firstPage = {}, secondPage = {};
+let page = pageTransition({ phase: 'absent', page: null }, { type: 'start', page: firstPage });
+page = pageTransition(page, { type: 'start', page: secondPage });
+assert.equal(pageTransition(page, { type: 'ready', page: firstPage }), page, 'old startup cannot activate a new page');
+page = pageTransition(page, { type: 'ready', page: secondPage });
+assert.equal(page.phase, 'active');
+assert.equal(pageTransition(page, { type: 'stop' }).phase, 'absent');
+assert.equal(resetTransition('idle', 'click'), 'armed');
+assert.equal(resetTransition('armed', 'click'), 'idle');
+assert.equal(resetTransition('armed', 'timeout'), 'idle');
+assert.equal(menuTransition(null, { type: 'toggle', kind: 'quality' }), 'quality');
+assert.equal(menuTransition('quality', { type: 'toggle', kind: 'settings' }), 'settings');
+assert.equal(menuTransition('settings', { type: 'toggle', kind: 'settings' }), null);
+let picker = pickerTransition({ phase: 'idle', generation: 0 }, { type: 'search' });
+const old = picker.generation;
+picker = pickerTransition(picker, { type: 'search' });
+assert.equal(pickerTransition(picker, { type: 'results', generation: old }), picker, 'old searches cannot replace newer results');
+picker = pickerTransition(picker, { type: 'results', generation: picker.generation });
+assert.equal(picker.phase, 'results');
+const { latestOperation, serialQueue, episodeUpdate } = context.CRR_STATE_MACHINES;
+const speed = latestOperation();
+const olderSave = speed.begin('saving');
+const newerSave = speed.begin('scheduled');
+assert.equal(speed.settle(olderSave, 'saved'), false);
+assert.equal(speed.phase, 'scheduled');
+speed.cancel();
+assert.equal(speed.settle(newerSave, 'saved'), false);
+
+const queue = serialQueue();
+let completeFirst: ((error: Error) => void) | undefined;
+const failedWrite = queue.enqueue(() => new Promise((_, reject) => { completeFirst = reject; }));
+let secondStarted = false;
+const nextWrite = queue.enqueue(() => { secondStarted = true; return 'saved'; });
+await Promise.resolve();
+assert.equal(secondStarted, false);
+assert.ok(completeFirst);
+completeFirst(new Error('storage failed'));
+await assert.rejects(failedWrite, /storage failed/);
+assert.equal(await nextWrite, 'saved');
+assert.equal(queue.phase, 'idle');
+
+const match = { mapping: { confirmed: false, offset: 2, numEpisodes: 12 }, score: 0.7 };
+assert.equal(episodeUpdate({ episode: 7 }, match, true, {}).phase, 'lowconfidence');
+assert.equal(episodeUpdate({ episode: 7 }, match, false, { progress: 10 }).phase, 'uptodate');
+assert.equal(episodeUpdate({ episode: 7 }, match, false, { progress: 10, planned: true }).phase, 'save');
+const finalEpisode = episodeUpdate({ episode: 11 }, match, false, { progress: 10 });
+assert.equal(finalEpisode.phase, 'save');
+assert.equal(finalEpisode.episode, 12);
+assert.equal(finalEpisode.completed, true);
+
+// Exercise the actual settings observer with a delayed initial storage response.
+type TestSettings = { playbackRate: number };
+type StoredSettings = { settings: TestSettings };
+let initialRead: ((value: StoredSettings) => void) | undefined;
+let storageListener: ((changes: { settings: { newValue: TestSettings } }, area: string) => void) | undefined;
+context.browser = { storage: {
+  local: { get: () => new Promise<StoredSettings>((resolve) => { initialRead = resolve; }) },
+  onChanged: { addListener: (listener: NonNullable<typeof storageListener>) => { storageListener = listener; } },
+} };
+vm.runInNewContext(await readFile(new URL('../src/settings.js', import.meta.url), 'utf8'), context);
+const rates: number[] = [];
+const store: { watch(listener: (settings: TestSettings) => void): void } = context.CRR_SETTINGS;
+store.watch((settings) => rates.push(settings.playbackRate));
+assert.ok(storageListener);
+assert.ok(initialRead);
+storageListener({ settings: { newValue: { playbackRate: 1.75 } } }, 'local');
+initialRead({ settings: { playbackRate: 1 } });
+await new Promise((resolve) => setImmediate(resolve));
+assert.deepEqual(rates, [1.75], 'initial hydration cannot overwrite a storage update');
+console.log('State transition checks passed.');
+

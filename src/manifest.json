@@ -1,0 +1,67 @@
+{
+  "manifest_version": 3,
+  "name": "Anime Discussions & MAL Sync for Crunchyroll",
+  "short_name": "CR Discussions",
+  "version": "1.0.0",
+  "description": "Shows the r/anime episode discussion next to the Crunchyroll player, syncs MyAnimeList and AniList, and adds player controls.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "permissions": [
+    "storage",
+    "unlimitedStorage",
+    "identity"
+  ],
+  "host_permissions": [
+    "https://arctic-shift.photon-reddit.com/*",
+    "https://www.reddit.com/*",
+    "https://api.myanimelist.net/*",
+    "https://graphql.anilist.co/*",
+    "https://myanimelist.net/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.crunchyroll.com/*"
+      ],
+      "js": [
+        "compat.js",
+        "state-machines.js",
+        "settings.js",
+        "style.js",
+        "discussion.js",
+        "player.js",
+        "content.js"
+      ],
+      "all_frames": true,
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://www.crunchyroll.com/*"
+      ],
+      "js": [
+        "state-machines.js",
+        "pagehook.js",
+        "quality.js"
+      ],
+      "world": "MAIN",
+      "run_at": "document_start"
+    }
+  ],
+  "action": {
+    "default_title": "Crunchyroll extension menu",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    },
+    "default_popup": "popup.html"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  }
+}

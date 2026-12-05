@@ -1,0 +1,29 @@
+{
+  "name": "crunchyroll-discussions",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Browser extension (Chrome + Firefox): r/anime episode discussions next to the Crunchyroll player, MyAnimeList progress sync.",
+  "type": "module",
+  "scripts": {
+    "compile": "tsc -p tsconfig.json && tsc -p tsconfig.scripts.json && node .build/scripts/check-types.mjs",
+    "typecheck": "npm run compile",
+    "build": "npm run compile && node .build/scripts/build.mjs",
+    "build:chrome": "npm run build -- chrome",
+    "build:firefox": "npm run build -- firefox",
+    "lint": "npm run build:firefox && web-ext lint --source-dir dist/firefox",
+    "start:firefox": "npm run build:firefox && web-ext run --source-dir dist/firefox --start-url https://www.crunchyroll.com",
+    "start:chrome": "npm run build:chrome && web-ext run --target chromium --source-dir dist/chrome --start-url https://www.crunchyroll.com",
+    "icons": "npm run compile && node .build/scripts/make-icons.mjs",
+    "test": "npm run compile && node .build/scripts/test-state-machines.mjs && node .build/scripts/test-loading.mjs"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "2.6.2",
+    "@types/firefox-webext-browser": "143.0.1",
+    "@types/node": "18.19.130",
+    "typescript": "5.9.3",
+    "web-ext": "^8.10.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

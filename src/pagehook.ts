@@ -12,19 +12,24 @@
   const COLS = 6;
   const active = () => document.documentElement.hasAttribute('data-crr-wl') && window.innerWidth >= MIN_WIDTH;
 
-  let installed = false;
+  let phase = 'installing';
 
-  function findJsxRuntime(req, chunks) {
+  type RequireModule = (id: string) => unknown;
+  type Chunk = [unknown, Record<string, { toString(): string }>?, ((require: RequireModule) => void)?];
+  type JsxFunction = (type: unknown, props: Record<string, unknown> | null, key: unknown) => unknown;
+  type JsxRuntime = { jsx: JsxFunction; jsxs: JsxFunction; Fragment: unknown };
+  type Fiber = { stateNode?: { mediaQueryLists?: unknown; forceUpdate?: () => void }; return?: Fiber };
+  function findJsxRuntime(req: RequireModule, chunks: Chunk[]) {
     for (const c of chunks) {
       const mods = c && c[1];
       if (!mods) continue;
       for (const id in mods) {
-        let src;
+        let src: string;
         try { src = mods[id].toString(); } catch (e) { continue; }
         if (src.length > 60000 || !/jsxs/.test(src) || !/react\.(transitional\.)?element/.test(src)) continue;
         try {
-          const ex = req(id);
-          if (ex && typeof ex.jsx === 'function' && typeof ex.jsxs === 'function' && ex.Fragment) return ex;
+          const ex = req(id) as Partial<JsxRuntime> | undefined;
+          if (ex && typeof ex.jsx === 'function' && typeof ex.jsxs === 'function' && ex.Fragment) return ex as JsxRuntime;
         } catch (e) { /* not it */ }
       }
     }
@@ -32,17 +37,17 @@
   }
 
   function install() {
-    if (installed) return true;
-    const chunks = self.webpackChunk_N_E;
+    if (phase === 'installed') return true;
+    const chunks = self.webpackChunk_N_E as Chunk[] | undefined;
     if (!chunks || typeof chunks.push !== 'function') return false;
-    let req = null;
-    try { chunks.push([[Symbol('crr')], {}, (r) => { req = r; }]); } catch (e) { return false; }
+    let req: RequireModule | null = null;
+    try { chunks.push([[Symbol('crr')], {}, (r: RequireModule) => { req = r; }]); } catch (e) { return false; }
     if (!req) return false;
     const rt = findJsxRuntime(req, chunks);
     if (!rt) return false;
-    for (const k of ['jsx', 'jsxs']) {
+    for (const k of ['jsx', 'jsxs'] as const) {
       const orig = rt[k];
-      rt[k] = function (type, props, key) {
+      rt[k] = function (type: unknown, props: Record<string, unknown> | null, key: unknown) {
         // the props the watchlist / history list receives from its "matched screen" wrapper (4 is the widest layout)
         if (props && props.gridSize === 4 && 'matchedScreen' in props && active()) {
           props = { ...props, gridSize: COLS };
@@ -50,7 +55,7 @@
         return orig.call(this, type, props, key);
       };
     }
-    installed = true;
+    phase = 'installed';
     document.documentElement.setAttribute('data-crr-hook', ''); // tell content.js the override is live
     return true;
   }
@@ -60,7 +65,7 @@
     const el = document.querySelector('[role="list"]');
     if (!el) return;
     const key = Object.keys(el).find((k) => k.startsWith('__reactFiber$'));
-    let f = key && el[key];
+    let f = key ? (el as unknown as Record<string, Fiber | undefined>)[key] : undefined;
     while (f) {
       const sn = f.stateNode;
       if (sn && sn.mediaQueryLists && typeof sn.forceUpdate === 'function') { sn.forceUpdate(); return; }
@@ -79,7 +84,8 @@
   // The webpack runtime may not exist yet: keep trying for a while.
   let tries = 0;
   const timer = setInterval(() => {
-    if (install() || ++tries > 240) { clearInterval(timer); if (installed) refresh(); }
+    if (install()) { clearInterval(timer); refresh(); }
+    else if (++tries > 240) { phase = 'expired'; clearInterval(timer); }
   }, 250);
   if (install()) { clearInterval(timer); refresh(); }
 })();
