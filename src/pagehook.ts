@@ -1,4 +1,4 @@
-// Runs in the PAGE's own JavaScript context (injected by content.js).
+// Runs in the PAGE's own JavaScript context (MAIN-world content script, see manifest.json).
 //
 // Crunchyroll's watchlist and history are virtualized lists. How many cards go in each row ("gridSize") comes from a lookup
 // on the current media-query breakpoint whose largest value is 4, so no CSS can change it. We wrap React's

@@ -1,12 +1,8 @@
-// MyAnimeList auth + API helper. Loaded by the background script (and possibly the options page).
-// Settings live in CRR_SETTINGS (settings.js); getSettings/saveSettings are kept for compatibility.
+// MyAnimeList OAuth (PKCE) + API client. Loaded by the background script.
 const MAL = (() => {
   'use strict';
   const API = 'https://api.myanimelist.net/v2';
   const AUTH = 'https://myanimelist.net/v1/oauth2';
-
-  const getSettings = () => CRR_SETTINGS.get();
-  const saveSettings = (patch: Partial<Settings>) => CRR_SETTINGS.save(patch);
 
   function rand(n: number) {
     const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
@@ -15,7 +11,7 @@ const MAL = (() => {
 
   // `user` (the account name) is fetched once at login and carried over on every token refresh.
   async function tokenRequest(params: Record<string, string>, user?: string | null) {
-    const s = await getSettings();
+    const s = await CRR_SETTINGS.get();
     const res = await fetch(AUTH + '/token', {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -35,7 +31,7 @@ const MAL = (() => {
   }
 
   async function login() {
-    const s = await getSettings();
+    const s = await CRR_SETTINGS.get();
     if (!s.clientId) throw new Error('Enter your MAL Client ID first.');
     // MAL only supports the "plain" PKCE method: challenge === verifier.
     const verifier = rand(128);
@@ -80,7 +76,7 @@ const MAL = (() => {
 
   // { configured, connected, user } from storage only (no network).
   async function status() {
-    const [s, { malAuth }]: [Settings, { malAuth?: AuthToken }] = await Promise.all([getSettings(), browser.storage.local.get('malAuth')]);
+    const [s, { malAuth }]: [Settings, { malAuth?: AuthToken }] = await Promise.all([CRR_SETTINGS.get(), browser.storage.local.get('malAuth')]);
     const connected = !!(malAuth && malAuth.refresh_token);
     return { configured: !!s.clientId, connected, user: (connected && malAuth.user) || null };
   }
@@ -132,8 +128,5 @@ const MAL = (() => {
     throw new Error('MAL authentication retry failed.');
   }
 
-  return {
-    get DEFAULTS() { return CRR_SETTINGS.DEFAULTS; },
-    getSettings, saveSettings, login, logout, isLoggedIn, status, api,
-  };
+  return { login, logout, isLoggedIn, status, api };
 })();

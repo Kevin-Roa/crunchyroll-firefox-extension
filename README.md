@@ -13,7 +13,7 @@ Not affiliated with Crunchyroll, Reddit, MyAnimeList or AniList.
 ## Project layout
 
 ```
-src/                 extension source (shared by both browsers, shipped unmodified)
+src/                 extension source (TypeScript, shared by both browsers)
   manifest.json      MV3 manifest, common part; per-browser keys are added at build time
   compat.ts          browser/chrome namespace shim + cross-browser onMessage helper
   settings.ts        settings store + defaults (shared by every context)
@@ -39,7 +39,7 @@ Requires Node 18+.
 
 ```sh
 npm ci                # install the locked development dependencies
-npm run build          # dist/chrome/, dist/firefox/, dist/cr-discussions-<version>-<browser>.zip
+npm run build          # dist/chrome/, dist/firefox/, a zip for each, and the source zip for AMO
 npm run build:chrome   # or just one browser
 npm run lint           # Mozilla's add-on linter (web-ext) on the Firefox build
 ```
@@ -87,11 +87,31 @@ Use a separate MAL/AniList app per browser if you use both browsers.
 
 ## Publishing
 
-Bump `version` in `src/manifest.json` (and `package.json`), run `npm run build`, upload the zip.
+Before the first upload, replace the placeholder `GECKO_ID` in `scripts/build.mts` with the permanent add-on ID. It cannot change once published, and changing it changes the Firefox OAuth redirect URL.
 
-**Firefox Add-ons (AMO):** upload `dist/cr-discussions-<v>-firefox.zip`. No source-code submission is needed (the package is the unmodified source). The manifest declares `data_collection_permissions` (authentication info, browsing activity, website content) to match [PRIVACY.md](PRIVACY.md).
+For each release, bump `version` in `src/manifest.json` and `package.json`, then run `npm ci`, `npm test`, `npm run lint` and `npm run build`.
 
-**Chrome Web Store:** upload `dist/cr-discussions-<v>-chrome.zip`. The listing needs a privacy policy URL (host [PRIVACY.md](PRIVACY.md)), screenshots (1280×800), and these permission justifications:
+The privacy policy URL for both stores is <https://github.com/Kevin-Roa/crunchyroll-firefox-extension/blob/main/PRIVACY.md> (the repository must be public).
+
+### Listing text (both stores)
+
+- Include: "Not affiliated with Crunchyroll, Reddit, MyAnimeList or AniList."
+- Use your own screenshots (Chrome: 1280×800), with as little show artwork as possible.
+
+### Notes for reviewers (both stores)
+
+> Open any episode on crunchyroll.com while signed in (a Crunchyroll account is needed to play video). The discussion appears below the player and needs no other setup. Tracker sync is optional: create an API client at myanimelist.net/apiconfig or anilist.co/settings/developer with the redirect URL shown in the extension settings, paste the Client ID and click Connect.
+
+### Firefox Add-ons (AMO)
+
+1. Upload `dist/cr-discussions-<v>-firefox.zip`.
+2. When asked about source code, answer yes and upload `dist/cr-discussions-<v>-source.zip`. The package is compiled from TypeScript. Build instructions for the reviewer: with Node 18 or newer, run `npm ci` and `npm run build:firefox`; the output is `dist/firefox/`.
+
+The manifest declares `data_collection_permissions` (authentication info, browsing activity, website content) to match [PRIVACY.md](PRIVACY.md).
+
+### Chrome Web Store
+
+Upload `dist/cr-discussions-<v>-chrome.zip`. In the privacy tab, declare authentication information, web history and website content, to match [PRIVACY.md](PRIVACY.md), and give these permission justifications:
 
 | Permission | Justification |
 |---|---|
@@ -105,6 +125,3 @@ Bump `version` in `src/manifest.json` (and `package.json`), run `npm run build`,
 | Content scripts on `crunchyroll.com` | Shows the discussion panel, detects finished episodes, adds player controls (quality, speed, auto-skip, fullscreen). |
 
 Single purpose: "Enhances watching anime on Crunchyroll: episode discussions, MyAnimeList/AniList progress tracking and player controls."
-
-
-State ownership, transitions, and testing guidance are documented in [STATE_MACHINES.md](STATE_MACHINES.md).

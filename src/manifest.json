@@ -53,7 +53,7 @@
     }
   ],
   "action": {
-    "default_title": "Crunchyroll extension menu",
+    "default_title": "CR Discussions",
     "default_icon": {
       "16": "icons/icon-16.png",
       "32": "icons/icon-32.png"

@@ -4,6 +4,8 @@
     "module": "NodeNext",
     "types": ["node"],
     "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
     "noEmitOnError": true,
     "rootDir": "scripts",
     "outDir": ".build/scripts"

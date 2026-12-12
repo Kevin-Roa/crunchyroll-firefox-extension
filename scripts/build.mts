@@ -122,3 +122,15 @@ for (const [target, makeManifest] of Object.entries(TARGETS)) {
   writeFileSync(zipPath, zip(entries));
   console.log(`${target.padEnd(8)} ${relative(ROOT, out)}${sep}  +  ${relative(ROOT, zipPath)}`);
 }
+
+// ---------- source archive ----------
+// AMO requires the original source for compiled add-ons: everything needed to reproduce dist/firefox.
+if (!wanted.length || wanted.includes('firefox')) {
+  const paths = ['README.md', 'PRIVACY.md', 'package.json', 'package-lock.json', 'tsconfig.json', 'tsconfig.scripts.json']
+    .concat(['scripts', 'src'].flatMap((dir) => files(join(ROOT, dir))).map((path) => relative(ROOT, path)))
+    .sort();
+  const sourcePath = join(DIST, `${slug}-${base.version}-source.zip`);
+  writeFileSync(sourcePath, zip(paths.map((path) => ({ name: path.split(sep).join('/'), data: readFileSync(join(ROOT, path)) }))));
+  console.log(`source   ${relative(ROOT, sourcePath)}`);
+  if (GECKO_ID.endsWith('@example.local')) console.warn('Warning: GECKO_ID is still a placeholder. Set it before the first AMO upload.');
+}

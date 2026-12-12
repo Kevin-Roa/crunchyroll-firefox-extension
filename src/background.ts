@@ -1,6 +1,6 @@
 // Background: Reddit, MyAnimeList and AniList logic. Content scripts, the popup and the options page talk
 // to this via runtime messages. Runs as a service worker in Chrome and as an event page in Firefox
-// (see scripts/build.mjs).
+// (see scripts/build.mts).
 'use strict';
 
 // Chrome service worker: load the shared helpers. (Firefox lists them in background.scripts instead.)
@@ -105,9 +105,8 @@ function invalidateTrackers() {
   cacheDropPrefix('ml|');
   return cacheDropPrefix('al|');
 }
-const invalidateMal = invalidateTrackers;
 // Notify every open view, including the toolbar popup (which has no sender.tab).
-async function malChanged() {
+async function trackersChanged() {
   await invalidateTrackers();
   await browser.storage.local.set({ trackerRevision: Date.now() + ':' + Math.random() });
 }
@@ -131,7 +130,7 @@ const trackerCommands = {
 function changeTracker<T>(name: Tracker, effect: () => Promise<T>) {
   return trackerCommands[name].enqueue(async () => {
     const result = await effect();
-    await malChanged();
+    await trackersChanged();
     return result;
   });
 }
@@ -492,7 +491,7 @@ async function moreChildren(linkId: string, children: string[], sort: CommentSor
   const things = (j.json && j.json.data && j.json.data.things) || [];
   const nodes = things.map((t) => ({ raw: t.data, node: mapComment(t) })).flatMap(({ raw, node }) => node ? [{ raw, node }] : []);
   const byName = new Map<string, DiscussionComment>();
-  for (const { raw, node } of nodes) if (node.kind === 'c') byName.set('t1_' + node.id, node);
+  for (const { node } of nodes) if (node.kind === 'c') byName.set('t1_' + node.id, node);
   const roots: DiscussionNode[] = [];
   for (const { raw, node } of nodes) {
     const parent = byName.get(raw.parent_id);
@@ -849,7 +848,7 @@ async function onEpisodeFinished(sender: browser.runtime.MessageSender) {
   // (only connected trackers run, so 'disconnected' here means the session just expired: say so)
   const quiet = new Set(['uptodate', 'unconfigured']);
   const all = await Promise.all(runs);
-  await malChanged();
+  await trackersChanged();
   let results = all.filter((r) => !quiet.has(r.state));
   if (all.length > 1 && results.length && all.every(r => r.state === 'updated' || r.state === 'uptodate')) results = all;
   // Both trackers would say the same thing about a missing episode number: say it once.

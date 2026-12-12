@@ -5,7 +5,6 @@ const createDiscussion = (() => {
   // ---------- tiny helpers ----------
   const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector<T>(sel);
   const fill = (el: Element, ...kids: (DomChild | DomChild[])[]) => el.replaceChildren(...kids.flat().filter((k) => k != null && k !== false && k !== '').map((k) => k instanceof Node ? k : String(k)));
-  const clean = (t: string) => (t || '').replace(/\s+/g, ' ').trim();
   const PAGE = 20; // top-level comments rendered per step
 
   const send = crrRequest;
@@ -221,8 +220,6 @@ const createDiscussion = (() => {
     S.els.toggle.setAttribute('aria-expanded', String(!c));
     saveSetting({ startCollapsed: c });
   }
-
-  const note = (el: Element, text: string, isErr: boolean) => fill(el, h('span', { class: isErr ? 'err' : 'muted', text }));
 
   function skeleton(el: Element, rows = 3) {
     fill(el, ...Array.from({ length: rows }, () =>

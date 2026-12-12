@@ -1,6 +1,6 @@
 # Privacy policy
 
-_Anime Discussions & MAL Sync for Crunchyroll_ ("the extension"). Last updated: 2026-12-03.
+_Anime Discussions & MAL Sync for Crunchyroll_ ("the extension"). Last updated: 2026-12-12.
 
 The extension has no server of its own. The developer does not collect, receive, store, sell or share any data. There is no analytics or tracking.
 
@@ -19,12 +19,18 @@ The extension sends requests directly from your browser to these third-party ser
 | [MyAnimeList](https://myanimelist.net) — only if you connect your account | Your MAL login (OAuth, handled by MAL), anime search terms, and the episode progress / score you set | Match the series and update your list |
 | [AniList](https://anilist.co) — only if you connect your account | Your AniList login (OAuth, handled by AniList), anime search terms, and the episode progress / score you set | Match the series and update your list |
 
+Cover images in the panel and menu load from MyAnimeList's and AniList's image servers.
+
 Each service handles that data under its own privacy policy: [Reddit](https://www.reddit.com/policies/privacy-policy), [MyAnimeList](https://myanimelist.net/about/privacy_policy), [AniList](https://anilist.co/terms). Arctic Shift is a third-party archive of public Reddit data.
 
 ## What is stored on your device
 
-In the browser's extension storage (never synced or uploaded): your settings, your MAL/AniList Client IDs and login tokens, your series-to-MAL/AniList matches, and a cache of recently loaded discussion threads. Removing the extension deletes all of it. "Disconnect" in the settings deletes that tracker's tokens. Settings export files contain only settings, never tokens.
+In the browser's extension storage (never synced or uploaded): your settings, your MAL/AniList Client IDs and login tokens, your series-to-MAL/AniList matches, and a cache of recently loaded discussion threads. Removing the extension deletes all of it. The video quality setting and the position to resume at after a quality change are also kept in the browser storage of the crunchyroll.com site, which clearing that site's data removes. "Disconnect" in the settings deletes that tracker's tokens. Settings export files contain only settings, never tokens.
+
+## Limited use
+
+The use of information received by the extension adheres to the [Chrome Web Store User Data Policy](https://developer.chrome.com/docs/webstore/program-policies/policies), including the Limited Use requirements. Data is used only to provide the features described above. It is not sold, not used for advertising or to determine creditworthiness, and not read by the developer.
 
 ## Contact
 
-Questions: open an issue in the project's repository.
+Questions: open an issue at <https://github.com/Kevin-Roa/crunchyroll-firefox-extension/issues>.
