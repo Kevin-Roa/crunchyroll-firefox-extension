@@ -2,6 +2,7 @@
   "name": "crunchyroll-discussions",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
   "description": "Browser extension (Chrome + Firefox): r/anime episode discussions next to the Crunchyroll player, MyAnimeList progress sync.",
   "type": "module",
   "scripts": {

@@ -92,6 +92,7 @@ const sources = files(SRC).map((path) => relative(SRC, path))
   .map((path) => path.endsWith('.ts')
     ? { output: path.replace(/\.ts$/, '.js'), input: join(COMPILED, path.replace(/\.ts$/, '.js')) }
     : { output: path, input: join(SRC, path) })
+  .concat({ output: 'LICENSE', input: join(ROOT, 'LICENSE') })
   .sort((a, b) => a.output < b.output ? -1 : a.output > b.output ? 1 : 0);
 const slug = base.short_name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
@@ -126,7 +127,7 @@ for (const [target, makeManifest] of Object.entries(TARGETS)) {
 // ---------- source archive ----------
 // AMO requires the original source for compiled add-ons: everything needed to reproduce dist/firefox.
 if (!wanted.length || wanted.includes('firefox')) {
-  const paths = ['README.md', 'PRIVACY.md', 'package.json', 'package-lock.json', 'tsconfig.json', 'tsconfig.scripts.json']
+  const paths = ['LICENSE', 'README.md', 'PRIVACY.md', 'package.json', 'package-lock.json', 'tsconfig.json', 'tsconfig.scripts.json']
     .concat(['scripts', 'src'].flatMap((dir) => files(join(ROOT, dir))).map((path) => relative(ROOT, path)))
     .sort();
   const sourcePath = join(DIST, `${slug}-${base.version}-source.zip`);

@@ -125,3 +125,7 @@ Upload `dist/cr-discussions-<v>-chrome.zip`. In the privacy tab, declare authent
 | Content scripts on `crunchyroll.com` | Shows the discussion panel, detects finished episodes, adds player controls (quality, speed, auto-skip, fullscreen). |
 
 Single purpose: "Enhances watching anime on Crunchyroll: episode discussions, MyAnimeList/AniList progress tracking and player controls."
+
+## License
+
+[MIT](LICENSE)
